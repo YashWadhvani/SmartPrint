@@ -5,14 +5,13 @@
       "root": "apps/backend",
       "framework": "express",
       "entrypoint": "src/index.ts",
-      "installCommand": "cd ../.. && npm install --workspace=packages/shared --workspace=apps/backend",
-      "buildCommand": "cd ../.. && npm run build:shared && npm run build:backend"
+      "buildCommand": "if [ -d packages/shared ]; then npm run build:shared && npm run build:backend; else cd ../.. && npm run build:shared && npm run build:backend; fi"
     },
     "student-web": {
       "root": "apps/student-web",
       "framework": "vite",
-      "installCommand": "cd ../.. && npm install --workspace=packages/shared --workspace=apps/student-web",
-      "buildCommand": "cd ../.. && npm run build:shared && npm run build --workspace=apps/student-web",
+      "installCommand": "if [ -d packages/shared ]; then npm install --workspace=packages/shared --workspace=apps/student-web; else cd ../.. && npm install --workspace=packages/shared --workspace=apps/student-web; fi",
+      "buildCommand": "if [ -d packages/shared ]; then npm run build:shared && npm run build --workspace=apps/student-web; else cd ../.. && npm run build:shared && npm run build --workspace=apps/student-web; fi",
       "outputDirectory": "dist"
     }
   },

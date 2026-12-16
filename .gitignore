@@ -12,8 +12,8 @@ build/
 
 # Environment & Secrets
 .env
-.env.local
-.env.*.local
+.env.*
+.enve.*
 !.env.example
 
 # Storage & Local runtime data
