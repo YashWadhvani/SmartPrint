@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { createApp } from './app.js';
-import { env } from './config/env.js';
+import { loadEnv } from './config/env.js';
 import { logger } from './config/logger.js';
 import { connectMongo, disconnectMongo } from './db/connection.js';
 import { ensureDefaultShopSeeded } from './db/seed.js';
@@ -8,6 +8,7 @@ import { MongoSmartPrintRepository } from './repositories/mongoRepository.js';
 import { SocketService } from './services/realtime/SocketService.js';
 
 async function bootstrap() {
+  const env = loadEnv();
   await connectMongo(env.MONGODB_URI);
   if (env.AUTO_SEED_DEFAULT_SHOP) {
     await ensureDefaultShopSeeded();

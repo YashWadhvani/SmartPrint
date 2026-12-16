@@ -1,4 +1,4 @@
-import { env } from '../config/env.js';
+import { loadEnv } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { connectMongo, disconnectMongo } from './connection.js';
 import { PrinterModel, ShopModel, ShopSettingsModel, toDecimal128 } from './models.js';
@@ -84,6 +84,7 @@ const isDirectExecution =
   process.argv[1]?.replace(/\\/g, '/').endsWith('src/db/seed.ts');
 
 if (isDirectExecution) {
+  const env = loadEnv();
   connectMongo(env.MONGODB_URI)
     .then(() => ensureDefaultShopSeeded())
     .then(() => {

@@ -42,10 +42,12 @@ export class AdminApiClient {
   constructor(
     private baseUrl: string,
     private token: string | null = null
-  ) {}
+  ) {
+    this.baseUrl = baseUrl.trim().replace(/\/+$/, '').replace(/\/api$/i, '');
+  }
 
   setBaseUrl(url: string) {
-    this.baseUrl = url.replace(/\/+$/, '');
+    this.baseUrl = url.trim().replace(/\/+$/, '').replace(/\/api$/i, '');
   }
 
   setToken(token: string | null) {

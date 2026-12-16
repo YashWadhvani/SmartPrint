@@ -65,7 +65,7 @@ export class CloudAgentClient {
     deviceName: string;
     deviceIdentifier: string;
   }): Promise<{ agentId: string; shopId: string }> {
-    const baseUrl = params.cloudUrl.replace(/\/+$/, '');
+    const baseUrl = params.cloudUrl.trim().replace(/\/+$/, '').replace(/\/api$/i, '');
     const res = await fetch(`${baseUrl}/api/agents/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -122,7 +122,7 @@ export class CloudAgentClient {
     }
 
     this.state.registered = true;
-    const baseUrl = cfg.cloudUrl.replace(/\/+$/, '');
+    const baseUrl = cfg.cloudUrl.trim().replace(/\/+$/, '').replace(/\/api$/i, '');
 
     this.socket = io(baseUrl, {
       transports: ['websocket', 'polling'],
@@ -194,7 +194,7 @@ export class CloudAgentClient {
     if (!cfg.apiKey) {
       throw new Error('Agent API key missing.');
     }
-    const baseUrl = cfg.cloudUrl.replace(/\/+$/, '');
+    const baseUrl = cfg.cloudUrl.trim().replace(/\/+$/, '').replace(/\/api$/i, '');
     const targetUrl = urlPathOrFull.startsWith('http') ? urlPathOrFull : `${baseUrl}${urlPathOrFull}`;
     return fetch(targetUrl, {
       ...init,

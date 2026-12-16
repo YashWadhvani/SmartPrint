@@ -54,5 +54,3 @@ export function loadEnv(overrides?: Partial<Record<keyof AppEnv, string>>): AppE
     })
   );
 }
-
-export const env = loadEnv();
