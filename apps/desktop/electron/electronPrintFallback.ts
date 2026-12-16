@@ -1,8 +1,30 @@
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { BrowserWindow } from 'electron';
 import { PaperSize } from '@smartprint/shared';
 import { PrintExecutionRequest } from './printerAdapters/PrinterAdapter';
+
+function resolvePdfjsPaths(): { pdfjsMainPath: string; pdfjsWorkerPath: string } {
+  const packagedDir = path.join(process.resourcesPath || '', 'pdfjs');
+  if (fsSync.existsSync(path.join(packagedDir, 'pdf.mjs'))) {
+    return {
+      pdfjsMainPath: path.join(packagedDir, 'pdf.mjs'),
+      pdfjsWorkerPath: path.join(packagedDir, 'pdf.worker.mjs'),
+    };
+  }
+  const localResDir = path.join(__dirname, '..', 'resources', 'pdfjs');
+  if (fsSync.existsSync(path.join(localResDir, 'pdf.mjs'))) {
+    return {
+      pdfjsMainPath: path.join(localResDir, 'pdf.mjs'),
+      pdfjsWorkerPath: path.join(localResDir, 'pdf.worker.mjs'),
+    };
+  }
+  return {
+    pdfjsMainPath: require.resolve('pdfjs-dist/legacy/build/pdf.mjs'),
+    pdfjsWorkerPath: require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs'),
+  };
+}
 
 export interface ElectronFallbackPrintInput {
   req: PrintExecutionRequest;
@@ -35,8 +57,7 @@ export async function printPdfViaElectronWindow(input: ElectronFallbackPrintInpu
   const pdfBase64 = (await fs.readFile(req.pdfPath)).toString('base64');
   const { widthMm, heightMm } = paperDimensionsMm(req.paperSize);
 
-  const pdfjsMainPath = require.resolve('pdfjs-dist/legacy/build/pdf.mjs');
-  const pdfjsWorkerPath = require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs');
+  const { pdfjsMainPath, pdfjsWorkerPath } = resolvePdfjsPaths();
   const pdfjsUrl = `file:///${pdfjsMainPath.replace(/\\/g, '/')}`;
   const pdfjsWorkerUrl = `file:///${pdfjsWorkerPath.replace(/\\/g, '/')}`;
 

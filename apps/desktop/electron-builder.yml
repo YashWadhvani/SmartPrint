@@ -1,5 +1,7 @@
 appId: com.smartprint.desktop
 productName: SmartPrint
+electronVersion: "35.7.5"
+electronDist: ../../node_modules/electron/dist
 directories:
   output: release
   buildResources: build
@@ -7,6 +9,9 @@ files:
   - dist/**/*
   - dist-electron/**/*
   - package.json
+extraResources:
+  - from: resources/pdfjs
+    to: pdfjs
 win:
   target:
     - target: nsis
