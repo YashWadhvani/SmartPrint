@@ -17,9 +17,10 @@ build/
 !.env.example
 
 # Storage & Local runtime data
-storage/
-uploads/
-logs/
+/storage/
+/apps/backend/storage/
+/uploads/
+/logs/
 *.log
 *.db
 *.sqlite
