@@ -19,6 +19,7 @@ import { PricingService } from './services/pricing/PricingService.js';
 import { RealtimeNotifier } from './services/realtime/SocketService.js';
 import {
   LocalStorageDriver,
+  MongoGridFsStorageDriver,
   SignedDownloadTokenService,
   StorageDriver,
 } from './services/storage/StorageService.js';
@@ -62,7 +63,11 @@ export function createApp(options: CreateAppOptions): {
     })
   );
 
-  const storage = options.storage ?? new LocalStorageDriver(env.STORAGE_LOCAL_DIR);
+  const storage =
+    options.storage ??
+    (env.STORAGE_DRIVER === 'gridfs'
+      ? new MongoGridFsStorageDriver()
+      : new LocalStorageDriver(env.STORAGE_LOCAL_DIR));
   const pdfService = new PdfService();
   const pricingService = new PricingService();
   const downloadTokens = new SignedDownloadTokenService(env.SIGNED_URL_SECRET);

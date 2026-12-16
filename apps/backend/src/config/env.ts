@@ -18,7 +18,9 @@ const EnvSchema = z.object({
   ADMIN_EMAIL: z.string().email().default('shopkeeper@smartprint.local'),
   ADMIN_PASSWORD: z.string().min(6).default('change_me_admin_password'),
 
-  STORAGE_DRIVER: z.enum(['local']).default('local'),
+  STORAGE_DRIVER: z
+    .enum(['local', 'gridfs'])
+    .default(process.env.VERCEL ? 'gridfs' : 'local'),
   STORAGE_LOCAL_DIR: z.string().default('./storage/pdfs'),
   MAX_FILE_SIZE_MB: z.coerce.number().int().positive().default(25),
   FILE_RETENTION_HOURS: z.coerce.number().int().positive().default(24),

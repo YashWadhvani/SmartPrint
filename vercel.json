@@ -1,9 +1,39 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install --workspace=packages/shared --workspace=apps/student-web",
-  "buildCommand": "npm run build:shared && npm run build --workspace=apps/student-web",
-  "outputDirectory": "apps/student-web/dist",
+  "services": {
+    "backend": {
+      "root": "apps/backend",
+      "framework": "express",
+      "entrypoint": "src/index.ts",
+      "installCommand": "cd ../.. && npm install --workspace=packages/shared --workspace=apps/backend",
+      "buildCommand": "cd ../.. && npm run build:shared && npm run build:backend"
+    },
+    "student-web": {
+      "root": "apps/student-web",
+      "framework": "vite",
+      "installCommand": "cd ../.. && npm install --workspace=packages/shared --workspace=apps/student-web",
+      "buildCommand": "cd ../.. && npm run build:shared && npm run build --workspace=apps/student-web",
+      "outputDirectory": "dist"
+    }
+  },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/health",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "student-web"
+      }
+    }
   ]
 }

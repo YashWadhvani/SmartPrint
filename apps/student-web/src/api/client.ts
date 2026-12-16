@@ -9,8 +9,11 @@ import {
   ShopSettingsDTO,
 } from '@smartprint/shared';
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
-export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || API_BASE_URL;
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL !== undefined
+    ? import.meta.env.VITE_API_BASE_URL
+    : '';
+export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || '';
 
 export interface PublicShopResponse {
   shop: { id: string; slug: string; name: string };

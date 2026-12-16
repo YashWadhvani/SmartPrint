@@ -145,7 +145,7 @@ export default function App() {
 
   // Real-time shop status subscription so "Printers Online" / "Shop Offline" updates immediately
   useEffect(() => {
-    if (!shopInfo?.shop.id) return;
+    if (!shopInfo?.shop.id || !SOCKET_URL) return;
     const socket: Socket = io(SOCKET_URL, { transports: ['websocket', 'polling'] });
     socket.on('connect', () => {
       socket.emit('subscribe:shop', shopInfo.shop.id);
@@ -235,14 +235,11 @@ export default function App() {
     localPageValidation.error,
   ]);
 
-  // Real-time Socket.IO subscription during Payment & Tracking
+  // Real-time Socket.IO subscription (when SOCKET_URL is configured) + polling fallback during Payment & Tracking
   useEffect(() => {
     if (!order || (step !== 'PAYMENT' && step !== 'TRACKING')) return;
 
-    const socket: Socket = io(SOCKET_URL, { transports: ['websocket', 'polling'] });
-    socket.on('connect', () => {
-      socket.emit('subscribe:order', order.id);
-    });
+    let socket: Socket | null = null;
 
     const handleUpdate = () => {
       fetchOrderStatus(order.id)
@@ -256,15 +253,21 @@ export default function App() {
         .catch(() => undefined);
     };
 
-    socket.on('order:status_updated', handleUpdate);
+    if (SOCKET_URL) {
+      socket = io(SOCKET_URL, { transports: ['websocket', 'polling'] });
+      socket.on('connect', () => {
+        socket?.emit('subscribe:order', order.id);
+      });
+      socket.on('order:status_updated', handleUpdate);
+    }
 
-    // Fallback poll every 4 seconds in case mobile cellular sleeps WebSocket
+    // Poll every 4 seconds (works seamlessly on serverless deployments and mobile cellular)
     const poll = setInterval(handleUpdate, 4000);
     handleUpdate();
 
     return () => {
       clearInterval(poll);
-      socket.disconnect();
+      socket?.disconnect();
     };
   }, [order?.id, step]);
 
