@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: smartprint-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install --workspace=packages/shared --workspace=apps/backend && npm run build:shared && npm run build:backend
+    startCommand: node apps/backend/dist/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: development
+      - key: PORT
+        value: "10000"
+      - key: AUTO_SEED_DEFAULT_SHOP
+        value: "true"
+      - key: STORAGE_DRIVER
+        value: local
+      - key: STORAGE_LOCAL_DIR
+        value: ./storage/pdfs
+      - key: PAYMENT_PROVIDER
+        value: mock
+      - key: MONGODB_URI
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_ADMIN_SECRET
+        generateValue: true
+      - key: SIGNED_URL_SECRET
+        generateValue: true
+      - key: AGENT_BOOTSTRAP_TOKEN
+        sync: false
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: shopkeeper@smartprint.local
+      - key: ADMIN_PASSWORD
+        sync: false

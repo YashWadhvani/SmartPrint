@@ -1,0 +1,48 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: smartprint-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - smartprint_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: smartprint-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      NODE_ENV: ${NODE_ENV:-production}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/smartprint}
+      AUTO_SEED_DEFAULT_SHOP: ${AUTO_SEED_DEFAULT_SHOP:-true}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:4000}
+      JWT_ADMIN_SECRET: ${JWT_ADMIN_SECRET:?JWT_ADMIN_SECRET is required}
+      SIGNED_URL_SECRET: ${SIGNED_URL_SECRET:?SIGNED_URL_SECRET is required}
+      AGENT_BOOTSTRAP_TOKEN: ${AGENT_BOOTSTRAP_TOKEN:?AGENT_BOOTSTRAP_TOKEN is required}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-shopkeeper@smartprint.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /app/storage/pdfs
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?PAYMENT_WEBHOOK_SECRET is required}
+    ports:
+      - "4000:4000"
+    volumes:
+      - smartprint_pdf_storage:/app/storage/pdfs
+
+volumes:
+  smartprint_mongo_data:
+  smartprint_pdf_storage:
