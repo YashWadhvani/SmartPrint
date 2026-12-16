@@ -3,6 +3,17 @@ import { z } from 'zod';
 
 dotenv.config();
 
+function cleanEnvInput(raw: Record<string, unknown>): Record<string, unknown> {
+  const cleaned: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v === 'string' && v.trim() === '') {
+      continue;
+    }
+    cleaned[k] = v;
+  }
+  return cleaned;
+}
+
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -36,10 +47,12 @@ const EnvSchema = z.object({
 export type AppEnv = z.infer<typeof EnvSchema>;
 
 export function loadEnv(overrides?: Partial<Record<keyof AppEnv, string>>): AppEnv {
-  return EnvSchema.parse({
-    ...process.env,
-    ...overrides,
-  });
+  return EnvSchema.parse(
+    cleanEnvInput({
+      ...process.env,
+      ...overrides,
+    })
+  );
 }
 
 export const env = loadEnv();
