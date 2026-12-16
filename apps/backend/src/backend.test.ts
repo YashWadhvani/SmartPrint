@@ -5,7 +5,7 @@ import path from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from './app.js';
+import { createApp } from './createApp.js';
 import { loadEnv } from './config/env.js';
 import { InMemorySmartPrintRepository } from './repositories/inMemoryRepository.js';
 import { MockPaymentProvider } from './services/payment/MockPaymentProvider.js';

@@ -1,7 +1,7 @@
 import express, { Express } from 'express';
 import mongoose from 'mongoose';
 import { ZodError } from 'zod';
-import { createApp } from './app.js';
+import { createApp } from './createApp.js';
 import { AppEnv, loadEnv } from './config/env.js';
 import { connectMongo } from './db/connection.js';
 import { ensureDefaultShopSeeded } from './db/seed.js';

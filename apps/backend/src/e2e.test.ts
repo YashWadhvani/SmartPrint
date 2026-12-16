@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from './app.js';
+import { createApp } from './createApp.js';
 import { loadEnv } from './config/env.js';
 import { InMemorySmartPrintRepository } from './repositories/inMemoryRepository.js';
 import { SocketService } from './services/realtime/SocketService.js';
